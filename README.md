@@ -1,4 +1,9 @@
-# Executive Group of Colleges - Test Formatting Apps
+# 🚀 Quick Access Links
+[Open Urdu Paper Maker](https://learning705.github.io/EGC-Paper-Generator/Urdu_paper_maker.html) | 
+[Open English Paper Maker](https://learning705.github.io/EGC-Paper-Generator/English_paper_maker.html) | 
+[Open Bilingual Maker](https://learning705.github.io/EGC-Paper-Generator/Bilingual_paper_maker.html)
+
+---# Executive Group of Colleges - Test Formatting Apps
 
 A suite of lightweight, browser-based tools designed for the faculty of **Executive Group of Colleges** to generate professional examination papers with ease. These apps require zero installation and support voice typing in both English and Urdu.
 
@@ -31,4 +36,5 @@ A specialized tool for dual-language papers. [cite_start]Allows simultaneous ent
 - CSS3 (Print Media Queries)
 - JavaScript (Vanilla)
 - Web Speech API (for Voice Recognition)
+
 - Google Fonts API
