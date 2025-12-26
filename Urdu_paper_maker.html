@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="ur" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Executive College Paper Maker - Final</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --primary: #006400; --secondary: #2e3192; }
+        body { font-family: 'Noto Nastaliq Urdu', serif; background: #eceff1; margin: 0; padding: 10px; text-align: right; }
+        
+        /* EDITOR AREA */
+        .editor { background: white; padding: 15px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.2); margin-bottom: 20px; border-top: 5px solid var(--primary); }
+        .input-group { position: relative; margin-bottom: 12px; display: flex; align-items: center; gap: 5px; }
+        input { flex: 1; padding: 10px; border: 1px solid #ccc; border-radius: 4px; font-family: 'Noto Nastaliq Urdu', serif; font-size: 14px; }
+        .v-btn { background: #f44336; color: white; border: none; padding: 8px; border-radius: 4px; cursor: pointer; font-size: 18px; }
+        .add-btn { background: var(--primary); color: white; width: 100%; padding: 12px; border: none; border-radius: 4px; font-weight: bold; cursor: pointer; margin-top: 5px; font-family: 'Noto Nastaliq Urdu', serif; }
+        
+        /* PAPER PREVIEW */
+        #paper { background: white; width: 210mm; min-height: 297mm; margin: 0 auto; padding: 15mm; box-sizing: border-box; color: black; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+        .header { text-align: center; border-bottom: 2px solid black; padding-bottom: 10px; margin-bottom: 15px; }
+        .header h1 { margin: 0; color: var(--secondary); font-family: Arial, sans-serif; font-size: 28px; }
+        .header h2 { margin: 0; color: var(--primary); font-size: 20px; }
+        
+        .info-table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+        .info-table td { border: 1px solid black; padding: 5px; font-size: 14px; font-weight: bold; width: 50%; }
+
+        h3 { border-bottom: 1px solid #000; padding-bottom: 5px; margin-top: 20px; }
+        
+        .mcq-table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        .mcq-table th, .mcq-table td { border: 1px solid black; padding: 5px; text-align: center; font-size: 14px; }
+        .q-text { text-align: right !important; padding-right: 10px; }
+        
+        .sub-list { padding: 0; list-style: none; }
+        .sub-list li { margin-bottom: 10px; font-size: 16px; border-bottom: 1px dashed #ddd; padding-bottom: 5px; }
+
+        @media print {
+            .editor { display: none !important; }
+            #paper { width: 100%; margin: 0; padding: 0; box-shadow: none; }
+            body { background: white; padding: 0; }
+            .delete-x { display: none !important; }
+        }
+        .delete-x { color: red; font-weight: bold; cursor: pointer; margin-right: 10px; font-family: sans-serif; }
+    </style>
+</head>
+<body>
+
+<div class="editor">
+    <h2 style="text-align:center;">Executive College Paper Maker</h2>
+    
+    <div class="input-group">
+        <input type="text" id="i-class" placeholder="کلاس (Class)" oninput="syncInfo()">
+        <button class="v-btn" onclick="startVoice('i-class')">🎙️</button>
+        <input type="text" id="i-sub" placeholder="مضمون (Subject)" oninput="syncInfo()">
+        <button class="v-btn" onclick="startVoice('i-sub')">🎙️</button>
+    </div>
+    <div class="input-group">
+        <input type="text" id="i-marks" placeholder="کل نمبر" oninput="syncInfo()">
+        <input type="text" id="i-time" placeholder="وقت" oninput="syncInfo()">
+    </div>
+
+    <hr>
+    
+    <h4>1. حصہ معروضی (MCQs)</h4>
+    <div class="input-group">
+        <input type="text" id="mq" placeholder="سوال لکھیں">
+        <button class="v-btn" onclick="startVoice('mq')">🎙️</button>
+    </div>
+    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:5px;">
+        <div class="input-group"><input type="text" id="ma" placeholder="الف"><button class="v-btn" onclick="startVoice('ma')">🎙️</button></div>
+        <div class="input-group"><input type="text" id="mb" placeholder="ب"><button class="v-btn" onclick="startVoice('mb')">🎙️</button></div>
+        <div class="input-group"><input type="text" id="mc" placeholder="ج"><button class="v-btn" onclick="startVoice('mc')">🎙️</button></div>
+        <div class="input-group"><input type="text" id="md" placeholder="د"><button class="v-btn" onclick="startVoice('md')">🎙️</button></div>
+    </div>
+    <button class="add-btn" onclick="addMCQ()">معروضی سوال محفوظ کریں</button>
+
+    <hr>
+
+    <h4>2. مختصر سوالات (Short Questions)</h4>
+    <div class="input-group">
+        <input type="text" id="sq" placeholder="مختصر سوال لکھیں">
+        <button class="v-btn" onclick="startVoice('sq')">🎙️</button>
+    </div>
+    <button class="add-btn" onclick="addShort()">مختصر سوال محفوظ کریں</button>
+
+    <hr>
+
+    <h4>3. تفصیلی سوالات (Long Questions)</h4>
+    <div class="input-group">
+        <input type="text" id="lq" placeholder="تفصیلی سوال لکھیں">
+        <button class="v-btn" onclick="startVoice('lq')">🎙️</button>
+    </div>
+    <button class="add-btn" onclick="addLong()">تفصیلی سوال محفوظ کریں</button>
+
+    <button class="add-btn" style="background:var(--secondary); margin-top:20px; font-size:20px;" onclick="window.print()">Download PDF / Print</button>
+</div>
+
+<div id="paper">
+    <div class="header">
+        <h1>EXECUTIVE GROUP OF COLLEGES</h1>
+        <h2>ایگزیکٹو گروپ آف کالجز</h2>
+    </div>
+
+    <table class="info-table">
+        <tr>
+            <td>نام: __________________</td>
+            <td>کلاس: <span id="o-class"></span></td>
+        </tr>
+        <tr>
+            <td>رول نمبر: __________________</td>
+            <td>کل نمبر: <span id="o-marks"></span></td>
+        </tr>
+        <tr>
+            <td>وقت: <span id="o-time"></span></td>
+            <td>مضمون: <span id="o-sub"></span></td>
+        </tr>
+    </table>
+
+    <div id="p-mcq-sec" style="display:none;">
+        <h3>حصہ معروضی (Objective)</h3>
+        <table class="mcq-table">
+            <thead>
+                <tr>
+                    <th width="5%">نمبر</th>
+                    <th>سوال</th>
+                    <th width="10%">د</th>
+                    <th width="10%">ج</th>
+                    <th width="10%">ب</th>
+                    <th width="10%">الف</th>
+                </tr>
+            </thead>
+            <tbody id="p-mcq-list"></tbody>
+        </table>
+    </div>
+
+    <div id="p-short-sec" style="display:none;">
+        <h3>مختصر سوالات</h3>
+        <ul id="p-short-list" class="sub-list"></ul>
+    </div>
+
+    <div id="p-long-sec" style="display:none;">
+        <h3>تفصیلی سوالات</h3>
+        <ul id="p-long-list" class="sub-list"></ul>
+    </div>
+</div>
+
+<script>
+    // Database arrays to keep questions in memory
+    let mcqs = [];
+    let shorts = [];
+    let longs = [];
+
+    function syncInfo() {
+        document.getElementById('o-class').innerText = document.getElementById('i-class').value;
+        document.getElementById('o-sub').innerText = document.getElementById('i-sub').value;
+        document.getElementById('o-marks').innerText = document.getElementById('i-marks').value;
+        document.getElementById('o-time').innerText = document.getElementById('i-time').value;
+    }
+
+    function startVoice(id) {
+        if (!('webkitSpeechRecognition' in window)) return alert("Browser doesn't support Voice Typing.");
+        const rec = new webkitSpeechRecognition();
+        rec.lang = "ur-PK";
+        rec.onresult = (e) => {
+            document.getElementById(id).value = e.results[0][0].transcript;
+            syncInfo();
+        };
+        rec.start();
+    }
+
+    function addMCQ() {
+        const q = document.getElementById('mq').value;
+        const a = document.getElementById('ma').value;
+        const b = document.getElementById('mb').value;
+        const c = document.getElementById('mc').value;
+        const d = document.getElementById('md').value;
+
+        if(!q) return;
+
+        mcqs.push({q, a, b, c, d});
+        renderMCQs();
+        
+        // Clear inputs for next question
+        document.getElementById('mq').value = '';
+        document.getElementById('ma').value = '';
+        document.getElementById('mb').value = '';
+        document.getElementById('mc').value = '';
+        document.getElementById('md').value = '';
+    }
+
+    function renderMCQs() {
+        const list = document.getElementById('p-mcq-list');
+        list.innerHTML = "";
+        mcqs.forEach((item, index) => {
+            list.innerHTML += `<tr>
+                <td>${index + 1}</td>
+                <td class="q-text"><span class="delete-x" onclick="removeMCQ(${index})">X</span> ${item.q}</td>
+                <td>${item.d}</td><td>${item.c}</td><td>${item.b}</td><td>${item.a}</td>
+            </tr>`;
+        });
+        document.getElementById('p-mcq-sec').style.display = mcqs.length ? 'block' : 'none';
+    }
+
+    function addShort() {
+        const val = document.getElementById('sq').value;
+        if(!val) return;
+        shorts.push(val);
+        renderShorts();
+        document.getElementById('sq').value = '';
+    }
+
+    function renderShorts() {
+        const list = document.getElementById('p-short-list');
+        list.innerHTML = "";
+        shorts.forEach((item, index) => {
+            list.innerHTML += `<li><span class="delete-x" onclick="removeShort(${index})">X</span> ${index+1}. ${item}</li>`;
+        });
+        document.getElementById('p-short-sec').style.display = shorts.length ? 'block' : 'none';
+    }
+
+    function addLong() {
+        const val = document.getElementById('lq').value;
+        if(!val) return;
+        longs.push(val);
+        renderLongs();
+        document.getElementById('lq').value = '';
+    }
+
+    function renderLongs() {
+        const list = document.getElementById('p-long-list');
+        list.innerHTML = "";
+        longs.forEach((item, index) => {
+            list.innerHTML += `<li><span class="delete-x" onclick="removeLong(${index})">X</span> ${index+1}. ${item}</li>`;
+        });
+        document.getElementById('p-long-sec').style.display = longs.length ? 'block' : 'none';
+    }
+
+    // Delete functions to manage memory
+    function removeMCQ(i) { mcqs.splice(i,1); renderMCQs(); }
+    function removeShort(i) { shorts.splice(i,1); renderShorts(); }
+    function removeLong(i) { longs.splice(i,1); renderLongs(); }
+
+</script>
+</body>
+</html>

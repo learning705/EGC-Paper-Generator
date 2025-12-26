@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EGC English Paper Maker</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --primary: #006400; --secondary: #2e3192; }
+        body { font-family: 'Roboto', sans-serif; background: #f0f2f5; margin: 0; padding: 15px; text-align: left; }
+        
+        /* EDITOR AREA */
+        .editor { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); margin-bottom: 30px; border-top: 5px solid var(--secondary); max-width: 900px; margin-left: auto; margin-right: auto; }
+        .input-group { position: relative; margin-bottom: 15px; display: flex; align-items: center; gap: 8px; }
+        input, select { flex: 1; padding: 12px; border: 1px solid #ccc; border-radius: 4px; font-size: 14px; }
+        .v-btn { background: #d32f2f; color: white; border: none; padding: 10px; border-radius: 4px; cursor: pointer; font-size: 18px; }
+        .add-btn { background: var(--secondary); color: white; width: 100%; padding: 14px; border: none; border-radius: 4px; font-weight: bold; cursor: pointer; margin-top: 10px; font-size: 16px; }
+        
+        /* PAPER PREVIEW (A4 Size) */
+        #paper { background: white; width: 210mm; min-height: 297mm; margin: 0 auto; padding: 20mm; box-sizing: border-box; color: black; box-shadow: 0 0 20px rgba(0,0,0,0.15); }
+        .header { text-align: center; border-bottom: 3px double black; padding-bottom: 15px; margin-bottom: 20px; position: relative; }
+        .header h1 { margin: 0; color: var(--secondary); font-size: 32px; font-weight: bold; }
+        .logo-placeholder { width: 80px; height: 80px; position: absolute; left: 0; top: 0; }
+        
+        /* INFO GRID */
+        .info-table { width: 100%; border-collapse: collapse; margin-bottom: 25px; }
+        .info-table td { border: 1px solid black; padding: 8px; font-size: 14px; font-weight: bold; }
+
+        .section-title { font-size: 18px; font-weight: bold; border-bottom: 2px solid #000; margin-top: 25px; padding-bottom: 5px; text-transform: uppercase; }
+        
+        /* MCQs STYLE */
+        .mcq-container { margin-top: 15px; }
+        .mcq-item { margin-bottom: 15px; font-size: 15px; }
+        .options-grid { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; margin-top: 5px; padding-left: 20px; }
+
+        /* SUBJECTIVE STYLE */
+        .q-block { margin-top: 20px; }
+        .q-header { font-weight: bold; margin-bottom: 10px; font-size: 16px; }
+        .q-list { padding-left: 25px; }
+        .q-list li { margin-bottom: 12px; font-size: 15px; }
+
+        @media print {
+            .editor { display: none !important; }
+            #paper { width: 100%; margin: 0; padding: 10mm; box-shadow: none; }
+            body { background: white; padding: 0; }
+            .delete-btn { display: none !important; }
+            @page { size: A4; margin: 0; }
+        }
+        .delete-btn { color: red; font-size: 12px; cursor: pointer; margin-left: 10px; font-weight: normal; border: 1px solid red; padding: 2px 5px; border-radius: 3px; }
+    </style>
+</head>
+<body>
+
+<div class="editor">
+    <h2 style="text-align:center; color: var(--secondary);">EGC Paper Generator (English)</h2>
+    
+    <div class="input-group">
+        <input type="text" id="i-class" placeholder="Class (e.g., ICS Part-II)" oninput="syncInfo()">
+        <input type="text" id="i-sub" placeholder="Subject (e.g., Computer Science)" oninput="syncInfo()">
+    </div>
+    <div class="input-group">
+        <input type="text" id="i-marks" placeholder="Total Marks" oninput="syncInfo()">
+        <input type="text" id="i-time" placeholder="Time Allowed" oninput="syncInfo()">
+    </div>
+    <div class="input-group">
+        <input type="text" id="i-teacher" placeholder="Teacher's Name" oninput="syncInfo()">
+    </div>
+
+    <hr>
+    
+    <h3 style="color: var(--primary);">1. Objective Part (MCQs)</h3>
+    <div class="input-group">
+        <input type="text" id="mq" placeholder="Enter Question Statement">
+        <button class="v-btn" onclick="startVoice('mq')">🎙️</button>
+    </div>
+    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
+        <div class="input-group"><input type="text" id="ma" placeholder="Option A"><button class="v-btn" onclick="startVoice('ma')">🎙️</button></div>
+        <div class="input-group"><input type="text" id="mb" placeholder="Option B"><button class="v-btn" onclick="startVoice('mb')">🎙️</button></div>
+        <div class="input-group"><input type="text" id="mc" placeholder="Option C"><button class="v-btn" onclick="startVoice('mc')">🎙️</button></div>
+        <div class="input-group"><input type="text" id="md" placeholder="Option D"><button class="v-btn" onclick="startVoice('md')">🎙️</button></div>
+    </div>
+    <button class="add-btn" onclick="addMCQ()">Add MCQ to Paper</button>
+
+    <hr>
+
+    <h3 style="color: var(--primary);">2. Subjective Part</h3>
+    <div class="input-group">
+        <select id="sq-type">
+            <option value="short">Short Question</option>
+            <option value="long">Long/Detailed Question</option>
+        </select>
+        <input type="text" id="sq-text" placeholder="Enter Question">
+        <button class="v-btn" onclick="startVoice('sq-text')">🎙️</button>
+    </div>
+    <button class="add-btn" onclick="addSubjective()">Add Subjective Question</button>
+
+    <button class="add-btn" style="background:black; margin-top:30px; font-size:18px;" onclick="window.print()">🖨️ Generate PDF</button>
+</div>
+
+<div id="paper">
+    <div class="header">
+        <svg class="logo-placeholder" viewBox="0 0 100 100">
+            <path d="M50 5 L95 25 L80 90 L50 80 L20 90 L5 25 Z" fill="#2e3192" />
+            <text x="50" y="60" font-size="30" fill="white" text-anchor="middle" font-weight="bold">EGC</text>
+        </svg>
+        <h1>EXECUTIVE GROUP OF COLLEGES</h1>
+    </div>
+
+    <table class="info-table">
+        <tr>
+            <td>Name: __________________________</td>
+            <td>Class: <span id="o-class"></span></td>
+        </tr>
+        <tr>
+            <td>Roll No: ________________________</td>
+            <td>Subject: <span id="o-sub"></span></td>
+        </tr>
+        <tr>
+            <td>Teacher: <span id="o-teacher"></span></td>
+            <td>Total Marks: <span id="o-marks"></span></td>
+        </tr>
+        <tr>
+            <td colspan="2">Time Allowed: <span id="o-time"></span></td>
+        </tr>
+    </table>
+
+    <div id="p-mcq-sec" style="display:none;">
+        <div class="section-title">Objective Part (MCQs)</div>
+        <p style="font-size: 12px; font-style: italic; margin-bottom: 10px;">
+            Note: Four possible answers A, B, C and D are given. Mark the correct choice. Overwriting or double filling will result in zero marks.
+        </p>
+        <div id="p-mcq-list" class="mcq-container"></div>
+    </div>
+
+    <div id="p-sub-sec" style="display:none;">
+        <div class="section-title">Subjective Part</div>
+        
+        <div id="p-short-block" style="display:none;" class="q-block">
+            <div class="q-header">Q. No. 2: Answer any 6 questions.</div>
+            <ol id="p-short-list" class="q-list"></ol>
+        </div>
+
+        <div id="p-long-block" style="display:none;" class="q-block">
+            <div class="q-header">Q. No. 3: Detailed Questions.</div>
+            <ol id="p-long-list" class="q-list" style="list-style-type: upper-roman;"></ol>
+        </div>
+    </div>
+</div>
+
+<script>
+    let mcqs = [];
+    let shorts = [];
+    let longs = [];
+
+    function syncInfo() {
+        document.getElementById('o-class').innerText = document.getElementById('i-class').value;
+        document.getElementById('o-sub').innerText = document.getElementById('i-sub').value;
+        document.getElementById('o-marks').innerText = document.getElementById('i-marks').value;
+        document.getElementById('o-time').innerText = document.getElementById('i-time').value;
+        document.getElementById('o-teacher').innerText = document.getElementById('i-teacher').value;
+    }
+
+    function startVoice(id) {
+        if (!('webkitSpeechRecognition' in window)) return alert("Voice typing not supported on this browser.");
+        const rec = new webkitSpeechRecognition();
+        rec.lang = "en-US";
+        rec.onresult = (e) => {
+            document.getElementById(id).value = e.results[0][0].transcript;
+            syncInfo();
+        };
+        rec.start();
+    }
+
+    function addMCQ() {
+        const q = document.getElementById('mq').value;
+        const a = document.getElementById('ma').value;
+        const b = document.getElementById('mb').value;
+        const c = document.getElementById('mc').value;
+        const d = document.getElementById('md').value;
+
+        if(!q) return;
+        mcqs.push({q, a, b, c, d});
+        renderMCQs();
+        
+        ['mq','ma','mb','mc','md'].forEach(id => document.getElementById(id).value = '');
+    }
+
+    function renderMCQs() {
+        const list = document.getElementById('p-mcq-list');
+        list.innerHTML = "";
+        mcqs.forEach((item, index) => {
+            list.innerHTML += `
+                <div class="mcq-item">
+                    <strong>Q${index + 1}:</strong> ${item.q} 
+                    <span class="delete-btn" onclick="removeMCQ(${index})">Delete</span>
+                    <div class="options-grid">
+                        <span>(A) ${item.a}</span>
+                        <span>(B) ${item.b}</span>
+                        <span>(C) ${item.c}</span>
+                        <span>(D) ${item.d}</span>
+                    </div>
+                </div>`;
+        });
+        document.getElementById('p-mcq-sec').style.display = mcqs.length ? 'block' : 'none';
+    }
+
+    function addSubjective() {
+        const text = document.getElementById('sq-text').value;
+        const type = document.getElementById('sq-type').value;
+        if(!text) return;
+
+        if(type === 'short') shorts.push(text);
+        else longs.push(text);
+        
+        renderSubjective();
+        document.getElementById('sq-text').value = '';
+    }
+
+    function renderSubjective() {
+        const sList = document.getElementById('p-short-list');
+        const lList = document.getElementById('p-long-list');
+        
+        sList.innerHTML = "";
+        shorts.forEach((q, i) => {
+            sList.innerHTML += `<li>${q} <span class="delete-btn" onclick="removeShort(${i})">Delete</span></li>`;
+        });
+
+        lList.innerHTML = "";
+        longs.forEach((q, i) => {
+            lList.innerHTML += `<li>${q} <span class="delete-btn" onclick="removeLong(${i})">Delete</span></li>`;
+        });
+
+        document.getElementById('p-sub-sec').style.display = (shorts.length || longs.length) ? 'block' : 'none';
+        document.getElementById('p-short-block').style.display = shorts.length ? 'block' : 'none';
+        document.getElementById('p-long-block').style.display = longs.length ? 'block' : 'none';
+    }
+
+    function removeMCQ(i) { mcqs.splice(i, 1); renderMCQs(); }
+    function removeShort(i) { shorts.splice(i, 1); renderSubjective(); }
+    function removeLong(i) { longs.splice(i, 1); renderSubjective(); }
+</script>
+</body>
+</html>
