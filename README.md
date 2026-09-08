@@ -1,7 +1,7 @@
 # 🚀 Quick Access Links
-[Open Urdu Paper Maker](https://learning705.github.io/EGC-Paper-Generator/Urdu_paper_maker.html) | 
-[Open English Paper Maker](https://learning705.github.io/EGC-Paper-Generator/English_paper_maker.html) | 
-[Open Bilingual Maker](https://learning705.github.io/EGC-Paper-Generator/Bilingual_paper_maker.html)
+[Open Urdu Paper Maker](https://learningbuddy96.github.io/EGC-Paper-Generator/Urdu_paper_maker.html) | 
+[Open English Paper Maker](https://learningbuddy96.github.io/EGC-Paper-Generator/English_paper_maker.html) | 
+[Open Bilingual Maker](https://learningbuddy96.github.io/EGC-Paper-Generator/Bilingual_paper_maker.html)
 
 ---# Executive Group of Colleges - Test Formatting Apps
 
